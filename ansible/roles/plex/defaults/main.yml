@@ -1,6 +1,6 @@
 # GID that owns the passed-through render node inside the container.
 # Must match tofu's render_gid.
-plex_render_gid: 993
+plex_render_gid: 992
 
 # Fixed uid/gid for the plex user, created before the package installs.
 # Must equal tofu's passthrough_uid/passthrough_gid when those are set.

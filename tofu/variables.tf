@@ -167,7 +167,7 @@ variable "gpu_device_path" {
 variable "render_gid" {
   description = "Group ID (inside the container) that owns the passed-through render node. Must equal plex_render_gid in the Ansible inventory."
   type        = number
-  default     = 993
+  default     = 992
 }
 
 variable "protection" {
