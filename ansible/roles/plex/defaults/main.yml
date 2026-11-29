@@ -8,6 +8,12 @@ plex_render_gid: 993
 plex_uid: null
 plex_gid: null
 
+# Hold Plex's start until this directory is non-empty, so it never starts
+# against an empty bind mount while the host is still mounting the media.
+# Must equal tofu's media_container_path. null disables the wait.
+plex_wait_for_media_path: /mnt/plex/media
+plex_wait_for_media_timeout: 120
+
 # "present" installs once and leaves upgrades to you; "latest" upgrades on every run.
 plex_package_state: present
 

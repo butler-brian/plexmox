@@ -1,0 +1,6 @@
+# Managed by plexmox. The host may mount the media after the container
+# starts; the mount shows up here once it does, so wait for it.
+# ($$ is a literal $ for the shell: systemd expands single $ itself.)
+[Service]
+ExecStartPre=/bin/sh -c 'i=0; until [ -n "$$(ls -A "{{ plex_wait_for_media_path }}" 2>/dev/null)" ]; do i=$$((i+1)); [ "$$i" -ge {{ plex_wait_for_media_timeout }} ] && { echo "{{ plex_wait_for_media_path }} still empty after {{ plex_wait_for_media_timeout }}s" >&2; exit 1; }; sleep 1; done'
+TimeoutStartSec={{ plex_wait_for_media_timeout + 60 }}
