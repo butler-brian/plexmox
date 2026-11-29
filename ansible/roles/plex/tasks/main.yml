@@ -71,6 +71,31 @@
     append: true
   notify: Restart Plex
 
+- name: Create the Plex service drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/plexmediaserver.service.d
+    state: directory
+    mode: "0755"
+  when: plex_wait_for_media_path is not none
+
+- name: Make Plex wait for the media at startup
+  ansible.builtin.template:
+    src: wait-for-media.conf.j2
+    dest: /etc/systemd/system/plexmediaserver.service.d/wait-for-media.conf
+    mode: "0644"
+  when: plex_wait_for_media_path is not none
+  notify: Reload systemd
+
+- name: Remove the media wait
+  ansible.builtin.file:
+    path: /etc/systemd/system/plexmediaserver.service.d/wait-for-media.conf
+    state: absent
+  when: plex_wait_for_media_path is none
+  notify: Reload systemd
+
+- name: Apply systemd changes before starting Plex
+  ansible.builtin.meta: flush_handlers
+
 - name: Enable and start Plex
   ansible.builtin.systemd_service:
     name: plexmediaserver
