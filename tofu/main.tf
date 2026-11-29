@@ -38,6 +38,7 @@ locals {
 
 resource "proxmox_virtual_environment_container" "plex" {
   node_name     = var.node_name
+  migrate       = true # changing node_name moves the container instead of recreating it
   vm_id         = var.vm_id
   description   = "Plex Media Server, managed by plexmox"
   tags          = var.tags

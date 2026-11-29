@@ -21,6 +21,6 @@ all:
         plex:
           ansible_host: 192.0.2.50  # tofu output: ipv4
       vars:
-        plex_render_gid: 993        # tofu: render_gid
+        plex_render_gid: 992        # tofu: render_gid
         # plex_uid: 999             # tofu: passthrough_uid
         # plex_gid: 988             # tofu: passthrough_gid
