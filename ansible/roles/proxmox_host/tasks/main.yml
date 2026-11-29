@@ -21,3 +21,15 @@
     fstype: nfs
     opts: "{{ proxmox_host_media_mount_opts }}"
     state: mounted
+
+- name: Allow root to map the passthrough uid into containers
+  ansible.builtin.lineinfile:
+    path: /etc/subuid
+    line: "root:{{ proxmox_host_passthrough_uid }}:1"
+  when: proxmox_host_passthrough_uid is not none
+
+- name: Allow root to map the passthrough gid into containers
+  ansible.builtin.lineinfile:
+    path: /etc/subgid
+    line: "root:{{ proxmox_host_passthrough_gid }}:1"
+  when: proxmox_host_passthrough_gid is not none

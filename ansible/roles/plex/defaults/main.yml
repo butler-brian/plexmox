@@ -2,6 +2,12 @@
 # Must match tofu's render_gid.
 plex_render_gid: 993
 
+# Fixed uid/gid for the plex user, created before the package installs.
+# Must equal tofu's passthrough_uid/passthrough_gid when those are set.
+# null lets the package pick.
+plex_uid: null
+plex_gid: null
+
 # "present" installs once and leaves upgrades to you; "latest" upgrades on every run.
 plex_package_state: present
 

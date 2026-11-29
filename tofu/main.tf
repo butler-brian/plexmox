@@ -9,6 +9,15 @@ resource "proxmox_download_file" "template" {
 
 locals {
   template_file_id = var.template_file_id != null ? var.template_file_id : proxmox_download_file.template[0].id
+
+  # Proxmox's default unprivileged mapping is container 0-65535 -> host
+  # 100000-165535. Punch a 1:1 hole for the passthrough id, keeping the rest.
+  passthrough_ids = { for t, id in { uid = var.passthrough_uid, gid = var.passthrough_gid } : t => id if id != null }
+  idmaps = flatten([for t, id in local.passthrough_ids : [
+    { type = t, container_id = 0, host_id = 100000, size = id },
+    { type = t, container_id = id, host_id = id, size = 1 },
+    { type = t, container_id = id + 1, host_id = 100000 + id + 1, size = 65535 - id },
+  ]])
 }
 
 resource "proxmox_virtual_environment_container" "plex" {
@@ -81,6 +90,18 @@ resource "proxmox_virtual_environment_container" "plex" {
       path = device_passthrough.value
       gid  = var.render_gid
       mode = "0660"
+    }
+  }
+
+  # Optionally map one uid and one gid 1:1 between container and host, so Plex
+  # reads and writes the media as the same owner the files already have.
+  dynamic "idmap" {
+    for_each = local.idmaps
+    content {
+      type         = idmap.value.type
+      container_id = idmap.value.container_id
+      host_id      = idmap.value.host_id
+      size         = idmap.value.size
     }
   }
 

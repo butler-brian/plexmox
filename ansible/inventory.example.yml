@@ -14,10 +14,14 @@ all:
       vars:
         proxmox_host_media_nfs_source: "nfs.example.lan:/export/media"
         proxmox_host_media_path: /mnt/plex/media  # tofu: media_host_path
+        # proxmox_host_passthrough_uid: 999       # tofu: passthrough_uid
+        # proxmox_host_passthrough_gid: 988       # tofu: passthrough_gid
 
     plex_servers:
       hosts:
         plex:
-          ansible_host: 192.0.2.50          # tofu output: ipv4
+          ansible_host: 192.0.2.50  # tofu output: ipv4
       vars:
         plex_render_gid: 993        # tofu: render_gid
+        # plex_uid: 999             # tofu: passthrough_uid
+        # plex_gid: 988             # tofu: passthrough_gid

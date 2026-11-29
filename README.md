@@ -36,7 +36,7 @@ Then claim the server at `http://<container-ip>:32400/web`, or [migrate an exist
 ## Notes
 
 - **Credentials:** bind mounts and device passthrough are `root@pam`-only in Proxmox. Use the root password, or an API token with `PROXMOX_VE_SSH_ROOT_TICKET=true` (see `tofu/providers.tf`).
-- **Media permissions:** Plex runs as uid 999 in the unprivileged container, which is uid 100999 on the host. The media must be readable by that uid.
+- **Media permissions:** in an unprivileged container, a container uid appears on the host as that uid + 100000. To have Plex own the media as an existing uid/gid instead (e.g. the one an old server wrote with), set `passthrough_uid`/`passthrough_gid` in tofu and the matching `proxmox_host_passthrough_*` and `plex_uid`/`plex_gid` in Ansible.
 - **GPU:** `gpu_device_path` defaults to `/dev/dri/renderD128`, the first GPU. On hosts with several GPUs, use a stable path from `/dev/dri/by-path/`, or set it to `null` to disable passthrough. `render_gid` (tofu) and `plex_render_gid` (Ansible) must match.
 - **Plex's data** lives on the container's root disk. Keep it on local storage: Plex's SQLite database must not live on NFS.
 - **Rebuild safety:** changing the template or SSH keys after creation doesn't rebuild the container.

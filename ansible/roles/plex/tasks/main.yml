@@ -15,6 +15,24 @@
     components: main
     signed_by: "{{ plex_repo_key_url }}"
 
+- name: Create the plex group with a fixed gid
+  ansible.builtin.group:
+    name: plex
+    gid: "{{ plex_gid }}"
+    system: true
+  when: plex_gid is not none
+
+- name: Create the plex user with a fixed uid
+  ansible.builtin.user:
+    name: plex
+    uid: "{{ plex_uid }}"
+    group: "{{ 'plex' if plex_gid is not none else omit }}"
+    system: true
+    home: /var/lib/plexmediaserver
+    create_home: false
+    shell: /usr/sbin/nologin
+  when: plex_uid is not none
+
 - name: Install Plex Media Server
   ansible.builtin.apt:
     name: plexmediaserver

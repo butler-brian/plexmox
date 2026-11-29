@@ -122,6 +122,18 @@ variable "media_read_only" {
   default     = false
 }
 
+variable "passthrough_uid" {
+  description = "Map this uid 1:1 between container and host (instead of +100000), so Plex owns media files as this uid on NFS. Must equal plex_uid in Ansible and be allowed in the hosts' /etc/subuid (the proxmox_host role does that). null disables."
+  type        = number
+  default     = null
+}
+
+variable "passthrough_gid" {
+  description = "Like passthrough_uid, for the group. Must equal plex_gid in Ansible."
+  type        = number
+  default     = null
+}
+
 variable "gpu_device_path" {
   description = "Host render node to pass through for hardware transcoding. null disables passthrough."
   type        = string
