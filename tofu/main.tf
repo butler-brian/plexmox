@@ -7,8 +7,24 @@ resource "proxmox_download_file" "template" {
   url          = var.template_url
 }
 
+# Proxmox mounts this on every node at /mnt/pve/<id>. It exists only to get
+# the export mounted for the bind mount below: no subdirectories are created,
+# and the content type is one nothing else uses, so no guest disks or backups
+# can land on it.
+resource "proxmox_storage_nfs" "media" {
+  count = var.media_nfs_server == null ? 0 : 1
+
+  id             = var.media_storage_id
+  server         = var.media_nfs_server
+  export         = var.media_nfs_export
+  options        = var.media_nfs_options
+  content        = ["snippets"]
+  create_subdirs = false
+}
+
 locals {
   template_file_id = var.template_file_id != null ? var.template_file_id : proxmox_download_file.template[0].id
+  media_host_path  = var.media_nfs_server != null ? "/mnt/pve/${proxmox_storage_nfs.media[0].id}" : var.media_host_path
 
   # Proxmox's default unprivileged mapping is container 0-65535 -> host
   # 100000-165535. Punch a 1:1 hole for the passthrough id, keeping the rest.
@@ -75,10 +91,10 @@ resource "proxmox_virtual_environment_container" "plex" {
     }
   }
 
-  # The media share is NFS-mounted on every host, so the bind mount is marked
-  # shared and the container can migrate between nodes.
+  # The media is mounted on every node, so the bind mount is marked shared and
+  # the container can migrate between nodes.
   mount_point {
-    volume    = var.media_host_path
+    volume    = local.media_host_path
     path      = var.media_container_path
     read_only = var.media_read_only
     shared    = true
@@ -110,6 +126,11 @@ resource "proxmox_virtual_environment_container" "plex" {
   }
 
   lifecycle {
+    precondition {
+      condition     = local.media_host_path != null
+      error_message = "Set media_nfs_server and media_nfs_export, or media_host_path."
+    }
+
     # A newer template or a key rotation should never rebuild the container
     # (and throw away Plex's database).
     ignore_changes = [

@@ -4,7 +4,8 @@ all:
     ansible_user: root
 
   children:
-    # Every node the Plex container may run on: each one mounts the media share.
+    # Only needed with tofu's passthrough_uid/passthrough_gid: every node the
+    # container may run on must allow the 1:1 mapping.
     proxmox_hosts:
       hosts:
         pve1:
@@ -12,10 +13,8 @@ all:
         pve2:
           ansible_host: 192.0.2.12
       vars:
-        proxmox_host_media_nfs_source: "nfs.example.lan:/export/media"
-        proxmox_host_media_path: /mnt/plex/media  # tofu: media_host_path
-        # proxmox_host_passthrough_uid: 999       # tofu: passthrough_uid
-        # proxmox_host_passthrough_gid: 988       # tofu: passthrough_gid
+        # proxmox_host_passthrough_uid: 999  # tofu: passthrough_uid
+        # proxmox_host_passthrough_gid: 988  # tofu: passthrough_gid
 
     plex_servers:
       hosts:
