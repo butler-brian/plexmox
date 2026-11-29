@@ -16,6 +16,10 @@ ssh_public_keys = [
 # Match the old server's library paths when migrating.
 # media_container_path = "/mnt/plex/media"
 
+# Have Plex own the media as an existing uid/gid (see README).
+# passthrough_uid = 999
+# passthrough_gid = 988
+
 # Reuse a template you already downloaded instead of fetching one:
 # template_file_id = "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
 
