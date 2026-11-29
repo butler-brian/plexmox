@@ -1,0 +1,99 @@
+resource "proxmox_download_file" "template" {
+  count = var.template_file_id == null ? 1 : 0
+
+  content_type = "vztmpl"
+  datastore_id = var.template_datastore
+  node_name    = var.node_name
+  url          = var.template_url
+}
+
+locals {
+  template_file_id = var.template_file_id != null ? var.template_file_id : proxmox_download_file.template[0].id
+}
+
+resource "proxmox_virtual_environment_container" "plex" {
+  node_name     = var.node_name
+  vm_id         = var.vm_id
+  description   = "Plex Media Server, managed by plexmox"
+  tags          = var.tags
+  unprivileged  = true
+  start_on_boot = true
+  started       = true
+  protection    = var.protection
+
+  operating_system {
+    template_file_id = local.template_file_id
+    type             = "debian"
+  }
+
+  cpu {
+    cores = var.cores
+  }
+
+  memory {
+    dedicated = var.memory_mb
+    swap      = var.swap_mb
+  }
+
+  disk {
+    datastore_id = var.rootfs_datastore
+    size         = var.rootfs_size_gb
+  }
+
+  features {
+    nesting = true
+  }
+
+  network_interface {
+    name        = "eth0"
+    bridge      = var.bridge
+    vlan_id     = var.vlan_id
+    mac_address = var.mac_address
+  }
+
+  initialization {
+    hostname = var.hostname
+
+    ip_config {
+      ipv4 {
+        address = var.ipv4_address
+        gateway = var.ipv4_gateway
+      }
+    }
+
+    user_account {
+      keys = var.ssh_public_keys
+    }
+  }
+
+  # The media share is NFS-mounted on every host, so the bind mount is marked
+  # shared and the container can migrate between nodes.
+  mount_point {
+    volume    = var.media_host_path
+    path      = var.media_container_path
+    read_only = var.media_read_only
+    shared    = true
+  }
+
+  dynamic "device_passthrough" {
+    for_each = var.gpu_device_path == null ? [] : [var.gpu_device_path]
+    content {
+      path = device_passthrough.value
+      gid  = var.render_gid
+      mode = "0660"
+    }
+  }
+
+  wait_for_ip {
+    ipv4 = true
+  }
+
+  lifecycle {
+    # A newer template or a key rotation should never rebuild the container
+    # (and throw away Plex's database).
+    ignore_changes = [
+      operating_system[0].template_file_id,
+      initialization[0].user_account,
+    ]
+  }
+}

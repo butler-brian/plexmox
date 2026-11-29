@@ -1,0 +1,60 @@
+- name: Install apt prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - python3-debian   # needed by deb822_repository
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Add the Plex apt repository
+  ansible.builtin.deb822_repository:
+    name: plexmediaserver
+    uris: "{{ plex_repo_uri }}"
+    suites: public
+    components: main
+    signed_by: "{{ plex_repo_key_url }}"
+
+- name: Install Plex Media Server
+  ansible.builtin.apt:
+    name: plexmediaserver
+    state: "{{ plex_package_state }}"
+    update_cache: true
+
+# The package may drop its own .list file for the same repo; keep only ours.
+- name: Remove the package's duplicate repo file
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/plexmediaserver.list
+    state: absent
+
+- name: Look up the group that owns the render node
+  ansible.builtin.getent:
+    database: group
+
+- name: Pick the render group's name
+  ansible.builtin.set_fact:
+    plex_render_group: >-
+      {{ (ansible_facts.getent_group | dict2items
+          | selectattr('value.1', 'equalto', plex_render_gid | string)
+          | map(attribute='key') | first) | default('plexmox-render') }}
+
+- name: Ensure a group exists with the render node's GID
+  ansible.builtin.group:
+    name: "{{ plex_render_group }}"
+    gid: "{{ plex_render_gid }}"
+    state: present
+
+- name: Let plex use the GPU
+  ansible.builtin.user:
+    name: plex
+    groups:
+      - "{{ plex_render_group }}"
+      - video
+    append: true
+  notify: Restart Plex
+
+- name: Enable and start Plex
+  ansible.builtin.systemd_service:
+    name: plexmediaserver
+    enabled: true
+    state: started

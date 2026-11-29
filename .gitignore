@@ -1,0 +1,15 @@
+# Your site-specific values. On a local, never-pushed branch you can still
+# commit them with `git add -f`.
+tofu/terraform.tfvars
+tofu/*.auto.tfvars
+ansible/inventory.yml
+
+# OpenTofu working files and state (state can contain secrets).
+tofu/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Python / Ansible
+.venv/
+ansible/.collections/

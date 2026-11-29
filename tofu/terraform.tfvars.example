@@ -1,0 +1,23 @@
+# Copy to terraform.tfvars (gitignored) and edit.
+
+proxmox_endpoint = "https://pve1.example.lan:8006/"
+node_name        = "pve1"
+
+hostname = "plex"
+# vlan_id      = 30
+# mac_address  = "BC:24:11:00:00:01"
+# ipv4_address = "192.0.2.50/24"
+# ipv4_gateway = "192.0.2.1"
+
+ssh_public_keys = [
+  "ssh-ed25519 AAAA... you@laptop",
+]
+
+# Match the old server's library paths when migrating.
+# media_container_path = "/mnt/plex/media"
+
+# Reuse a template you already downloaded instead of fetching one:
+# template_file_id = "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
+
+# Block deletion of the container (including by `tofu destroy`).
+# protection = true

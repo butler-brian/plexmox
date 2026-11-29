@@ -1,0 +1,23 @@
+- name: Require a media NFS source
+  ansible.builtin.assert:
+    that: proxmox_host_media_nfs_source | length > 0
+    fail_msg: Set proxmox_host_media_nfs_source (e.g. "nfs.example.lan:/export/media") in your inventory.
+
+- name: Install the NFS client
+  ansible.builtin.apt:
+    name: nfs-common
+    state: present
+
+- name: Create the media mount point
+  ansible.builtin.file:
+    path: "{{ proxmox_host_media_path }}"
+    state: directory
+    mode: "0755"
+
+- name: Mount the media share
+  ansible.posix.mount:
+    src: "{{ proxmox_host_media_nfs_source }}"
+    path: "{{ proxmox_host_media_path }}"
+    fstype: nfs
+    opts: "{{ proxmox_host_media_mount_opts }}"
+    state: mounted

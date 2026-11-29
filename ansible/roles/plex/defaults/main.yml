@@ -1,0 +1,9 @@
+# GID that owns the passed-through render node inside the container.
+# Must match tofu's render_gid.
+plex_render_gid: 993
+
+# "present" installs once and leaves upgrades to you; "latest" upgrades on every run.
+plex_package_state: present
+
+plex_repo_uri: https://repo.plex.tv/deb/
+plex_repo_key_url: https://downloads.plex.tv/plex-keys/PlexSign.v2.key

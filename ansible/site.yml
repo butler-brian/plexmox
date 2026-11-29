@@ -1,0 +1,9 @@
+- name: Mount the media share on the Proxmox hosts
+  hosts: proxmox_hosts
+  roles:
+    - proxmox_host
+
+- name: Install Plex Media Server in the container
+  hosts: plex_servers
+  roles:
+    - plex
