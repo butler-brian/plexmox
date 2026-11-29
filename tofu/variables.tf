@@ -104,10 +104,34 @@ variable "ssh_public_keys" {
   type        = list(string)
 }
 
-variable "media_host_path" {
-  description = "Directory on every Proxmox host where the media share is mounted (the Ansible proxmox_host role mounts it)."
+variable "media_nfs_server" {
+  description = "NFS server holding the media. Proxmox mounts the export on every node as storage media_storage_id. null to use media_host_path instead."
   type        = string
-  default     = "/mnt/plex/media"
+  default     = null
+}
+
+variable "media_nfs_export" {
+  description = "NFS export path on media_nfs_server, e.g. \"/export/media\"."
+  type        = string
+  default     = null
+}
+
+variable "media_nfs_options" {
+  description = "NFS mount options, e.g. \"vers=4.1\". null for Proxmox's defaults."
+  type        = string
+  default     = null
+}
+
+variable "media_storage_id" {
+  description = "Name of the Proxmox storage created for the media export (mounted at /mnt/pve/<id>)."
+  type        = string
+  default     = "media"
+}
+
+variable "media_host_path" {
+  description = "Host directory to bind-mount when media_nfs_server is null. It must exist on every node the container may run on."
+  type        = string
+  default     = null
 }
 
 variable "media_container_path" {
