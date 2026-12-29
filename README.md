@@ -37,6 +37,8 @@ Then claim the server at `http://<container-ip>:32400/web`, or [migrate an exist
 - **Media mount:** the export becomes Proxmox storage `media` (mounted at `/mnt/pve/media` on every node) with no subdirectories and a content type nothing else uses. To mount it yourself instead, leave `media_nfs_server` unset and set `media_host_path`.
 - **Media permissions:** in an unprivileged container, a container uid appears on the host as that uid + 100000. To have Plex own the media as an existing uid/gid instead (e.g. the one an old server wrote with), set `passthrough_uid`/`passthrough_gid` in tofu and the matching `proxmox_host_passthrough_*` and `plex_uid`/`plex_gid` in Ansible.
 - **GPU:** `gpu_device_path` defaults to `/dev/dri/renderD128`, the first GPU. On hosts with several GPUs, use a stable path from `/dev/dri/by-path/`, or set it to `null` to disable passthrough. `render_gid` (tofu) and `plex_render_gid` (Ansible) must match.
+- **Timezone:** the container runs on UTC unless you set `plex_timezone`. Plex schedules its heavy maintenance in local time.
+- **Remote Access stalls:** if playback buffers for a second or two about once an hour, the server may be unable to reach its own public address. Set `plex_loopback_port` to the public port to answer that check inside the container.
 - **Plex's data** lives on the container's root disk. Keep it on local storage: Plex's SQLite database must not live on NFS.
 - **Rebuild safety:** changing the template or SSH keys after creation doesn't rebuild the container, and changing `node_name` migrates it.
 

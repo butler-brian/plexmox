@@ -14,6 +14,16 @@ plex_gid: null
 plex_wait_for_media_path: /mnt/plex/media
 plex_wait_for_media_timeout: 120
 
+# Container timezone, e.g. America/New_York. Plex's scheduled maintenance runs
+# in local time, so on UTC it can land in the evening. null leaves it alone.
+plex_timezone: null
+
+# Public port Plex's Remote Access uses. Set it if the server can't reach its
+# own public address (no NAT loopback within its subnet): Plex's hourly
+# self-check then hangs and can stall playback. This answers it inside the
+# container. null disables the redirect.
+plex_loopback_port: null
+
 # "present" installs once and leaves upgrades to you; "latest" upgrades on every run.
 plex_package_state: present
 

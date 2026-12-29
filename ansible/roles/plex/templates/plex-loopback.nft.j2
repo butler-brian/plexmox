@@ -1,0 +1,11 @@
+# Managed by plexmox. Plex checks its own public address about hourly. Where
+# the router can't loop that back into the server's subnet, the check hangs for
+# 3 seconds and can stall playback. Send those connections straight to Plex.
+table ip plex_loopback
+delete table ip plex_loopback
+table ip plex_loopback {
+  chain output {
+    type nat hook output priority -100; policy accept;
+    tcp dport {{ plex_loopback_port }} redirect to :32400
+  }
+}

@@ -1,0 +1,13 @@
+# Managed by plexmox.
+[Unit]
+Description=Answer Plex's check of its own public address locally
+Before=plexmediaserver.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/plex-loopback.nft
+ExecStop=/usr/sbin/nft delete table ip plex_loopback
+
+[Install]
+WantedBy=multi-user.target
