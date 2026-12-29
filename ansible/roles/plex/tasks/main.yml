@@ -93,6 +93,72 @@
   when: plex_wait_for_media_path is none
   notify: Reload systemd
 
+- name: Set the timezone
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ plex_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+  when: plex_timezone is not none
+  notify: Restart Plex
+
+- name: Redirect Plex's checks of its own public address
+  when: plex_loopback_port is not none
+  block:
+    - name: Install nftables
+      ansible.builtin.apt:
+        name: nftables
+        state: present
+
+    - name: Write the loopback redirect rule
+      ansible.builtin.template:
+        src: plex-loopback.nft.j2
+        dest: /etc/plex-loopback.nft
+        mode: "0644"
+      notify: Restart the Plex loopback redirect
+
+    - name: Write the loopback redirect service
+      ansible.builtin.template:
+        src: plex-loopback.service.j2
+        dest: /etc/systemd/system/plex-loopback.service
+        mode: "0644"
+      notify:
+        - Reload systemd
+        - Restart the Plex loopback redirect
+
+    - name: Enable the loopback redirect
+      ansible.builtin.systemd_service:
+        name: plex-loopback
+        enabled: true
+        state: started
+        daemon_reload: true
+
+- name: Look for a loopback redirect to remove
+  ansible.builtin.stat:
+    path: /etc/systemd/system/plex-loopback.service
+  register: plex_loopback_unit
+  when: plex_loopback_port is none
+
+- name: Remove the loopback redirect
+  when:
+    - plex_loopback_port is none
+    - plex_loopback_unit.stat.exists
+  block:
+    - name: Stop the loopback redirect
+      ansible.builtin.systemd_service:
+        name: plex-loopback
+        enabled: false
+        state: stopped
+
+    - name: Remove the loopback redirect files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/systemd/system/plex-loopback.service
+        - /etc/plex-loopback.nft
+      notify: Reload systemd
+
 - name: Apply systemd changes before starting Plex
   ansible.builtin.meta: flush_handlers
 
